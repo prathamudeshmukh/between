@@ -8,7 +8,7 @@ Scroll-driven 3D explainer of the gaps between primes. Spec: [SPEC.md](SPEC.md).
 |------|------|
 | Production | https://between-ten.vercel.app |
 | Hosting | Vercel project `between` (prathamudeshmukhs-projects); pushes to `main` deploy to production |
-| Repo | https://github.com/prathamudeshmukh/between (private) |
+| Repo | https://github.com/prathamudeshmukh/between (public) |
 | Spec | [SPEC.md](SPEC.md) |
 
 ## Commands
