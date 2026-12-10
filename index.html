@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Between — the space between primes</title>
+    <meta name="description" content="A 3D walk through the gaps between prime numbers: twin primes, the mod-6 spokes, the jumping champion 6, and the 44 and 710 spirals." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23060912'/><rect x='7' y='18' width='4' height='7' fill='%2362d0ff'/><rect x='14' y='9' width='4' height='16' fill='%23ffb347'/><rect x='21' y='15' width='4' height='10' fill='%239d8cff'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="scene" role="img" aria-label="3D visualisation of prime numbers and the gaps between them"></canvas>
+
+    <header class="masthead">
+      <p class="wordmark">Between</p>
+      <p class="tagline">the space between primes</p>
+    </header>
+    <button id="skip" class="skip" type="button">Skip to explore</button>
+
+    <div id="callouts" class="callouts" aria-hidden="true"></div>
+    <section id="captions" class="captions" aria-live="polite"></section>
+    <section id="histogram" class="histogram" aria-label="Gap frequency histogram"></section>
+    <nav id="beat-nav" class="beat-nav" aria-label="Story chapters"></nav>
+
+    <section id="explore" class="explore" aria-label="Explore controls">
+      <div class="control" role="group" aria-label="View">
+        <span class="control-label">View</span>
+        <button type="button" data-setting="view" data-value="skyline">Skyline</button>
+        <button type="button" data-setting="view" data-value="helix">Helix</button>
+        <button type="button" data-setting="view" data-value="scatter">Scatter</button>
+        <button type="button" data-setting="view" data-value="polar">Polar</button>
+      </div>
+      <div class="control only-helix" role="group" aria-label="Integers per turn">
+        <span class="control-label">Per turn</span>
+        <button type="button" data-setting="modulus" data-value="6">6</button>
+        <button type="button" data-setting="modulus" data-value="30">30</button>
+        <button type="button" data-setting="modulus" data-value="210">210</button>
+      </div>
+      <div class="control only-bars">
+        <label class="control-label" for="window-start">Window</label>
+        <input id="window-start" type="range" min="0" step="250" value="0" />
+        <span id="window-label" class="mono"></span>
+      </div>
+      <div class="control" role="group" aria-label="Colour">
+        <span class="control-label">Colour</span>
+        <button type="button" data-setting="colorMode" data-value="family">p mod 6</button>
+        <button type="button" data-setting="colorMode" data-value="gap">Gap size</button>
+      </div>
+      <button id="back-to-story" class="back" type="button">↑ Back to story</button>
+    </section>
+
+    <div id="readout" class="readout" hidden></div>
+    <main id="story" class="story" aria-hidden="true"></main>
+
+    <div id="loading" class="loading" role="status">
+      <p id="loading-text">Sieving every prime up to <span id="loading-limit">10⁷</span>…</p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
