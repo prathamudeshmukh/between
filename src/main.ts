@@ -76,7 +76,7 @@ function build(stats: PrimeStats, tier: DeviceTier, reducedMotion: boolean, emit
   );
 
   wireInput(stage, explorer, jumpTo);
-  if (import.meta.env.DEV) Object.assign(window, { __between: { stage, world, explorer } });
+  if (import.meta.env.DEV) Object.assign(window, { __between: { stage, world, explorer, director } });
   scroll((progress: number) => director.setProgress(progress));
   window.addEventListener('resize', () => {
     stage.resize();

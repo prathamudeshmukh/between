@@ -20,6 +20,7 @@ Use Node 22 (`/usr/local/bin/node` on this machine is an old v6; put nvm's first
 - `npm test` / `npm run coverage` — Vitest (80% threshold on math, layout, story, device)
 - `npm run e2e` — Playwright smoke tests (starts Vite on port 4317)
 - `npm run build` — type-check + production build
+- `npm run video -- --url <dev server>` — renders the 1080×1350 promo video frame by frame to `out/between-linkedin.mp4` (shots in `scripts/record-video.mjs`)
 
 ## Layout
 
