@@ -8,6 +8,7 @@ import type { CalloutLayer } from './ui/callouts';
 import type { BeatNav } from './ui/beatNav';
 import type { Explorer } from './explorer';
 import type { ExplorePanel } from './ui/explorePanel';
+import type { ChapterTracker } from './analytics/chapters';
 
 export interface DirectorParts {
   readonly stage: Stage;
@@ -18,6 +19,7 @@ export interface DirectorParts {
   readonly nav: BeatNav;
   readonly explorer: Explorer;
   readonly panel: ExplorePanel;
+  readonly chapters: ChapterTracker;
 }
 
 /** Turns scroll progress into scene state each frame, and hands over to the explorer at the end. */
@@ -32,10 +34,11 @@ export class Director {
   }
 
   frame(): void {
-    const { stage, world, captions, histogram, callouts, nav, explorer } = this.parts;
+    const { stage, world, captions, histogram, callouts, nav, explorer, chapters } = this.parts;
     const position = resolveBeat(this.progress, BEAT_WEIGHTS);
     const state = sceneStateAt(position, this.ctx);
     nav.setActive(position.index);
+    chapters.reach(position.index);
     captions.show(state.captionId);
     document.body.dataset.beat = BEATS[position.index].id;
     if (state.explore) {

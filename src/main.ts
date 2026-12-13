@@ -17,6 +17,11 @@ import { Readout } from './ui/readout';
 import { ExplorePanel } from './ui/explorePanel';
 import { Explorer } from './explorer';
 import { Director } from './director';
+import { readAnalyticsConfig } from './analytics/config';
+import { createPosthogEmit } from './analytics/posthogClient';
+import { ChapterTracker } from './analytics/chapters';
+import { exploreChangeEvents } from './analytics/exploreChanges';
+import { EVENTS, type Emit } from './analytics/events';
 
 const BEAT_LABELS = ['Primes look random', 'Measure the gaps', 'Wind it up', 'Which gap wins?', 'Gaps grow, slowly', 'Now spin it', 'Your turn'];
 
@@ -25,16 +30,22 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 async function start(): Promise<void> {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tier = await detectTier();
+  const emit = createPosthogEmit(readAnalyticsConfig(import.meta.env), tier.name);
   document.body.dataset.tier = tier.name;
   byId('loading-limit').textContent = tier.limitLabel;
-  const stats = await loadPrimeStats(tier.limit);
-  build(stats, tier, reducedMotion);
+  try {
+    const stats = await loadPrimeStats(tier.limit);
+    build(stats, tier, reducedMotion, emit);
+  } catch (error) {
+    emit({ name: EVENTS.startFailed, properties: { message: error instanceof Error ? error.message : String(error) } });
+    throw error;
+  }
   document.body.dataset.ready = 'true';
   await animate(byId('loading'), { opacity: 0 }, { duration: reducedMotion ? 0 : 0.8 });
   byId('loading').hidden = true;
 }
 
-function build(stats: PrimeStats, tier: DeviceTier, reducedMotion: boolean): void {
+function build(stats: PrimeStats, tier: DeviceTier, reducedMotion: boolean, emit: Emit): void {
   const story = byId('story');
   const totalWeight = BEAT_WEIGHTS.reduce((sum, w) => sum + w, 0);
   story.style.height = `${totalWeight * 100}vh`;
@@ -44,7 +55,10 @@ function build(stats: PrimeStats, tier: DeviceTier, reducedMotion: boolean): voi
   const captions = new CaptionLayer(byId('captions'), renderCaptions(captionValues(stats.summary, tier.limitLabel, tier.name === 'reduced')), reducedMotion);
   const explorer = new Explorer(stage, world, new Readout(byId('readout')), reducedMotion);
   const maxWindowStart = stats.gaps.length - tier.maxBars;
-  const panel = new ExplorePanel(byId('explore'), stats.primes, maxWindowStart, (next, previous) => explorer.apply(next, previous));
+  const panel = new ExplorePanel(byId('explore'), stats.primes, maxWindowStart, (next, previous) => {
+    explorer.apply(next, previous);
+    exploreChangeEvents(next, previous).forEach(emit);
+  });
   const jumpTo = (index: number) => scrollToBeat(index, totalWeight, reducedMotion);
   const director = new Director(
     {
@@ -56,6 +70,7 @@ function build(stats: PrimeStats, tier: DeviceTier, reducedMotion: boolean): voi
       histogram: new HistogramPanel(byId('histogram'), stats.checkpoints),
       callouts: new CalloutLayer(byId('callouts'), storyCallouts(stats.primes, stats.gaps, stats.records)),
       nav: new BeatNav(byId('beat-nav'), BEAT_LABELS, jumpTo),
+      chapters: new ChapterTracker(BEATS.map((beat) => beat.id), emit),
     },
     { limit: stats.summary.limit, primeCount: stats.summary.primeCount, reducedMotion },
   );
